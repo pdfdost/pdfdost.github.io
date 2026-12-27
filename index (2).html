@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compress PDF for Free | PDF Dost</title>
+<meta name="description" content="Reduce PDF size for free. Your file stays on your phone.">
+<style>
+:root{--bg:#f3f6ff;--card:#fff;--ink:#14213d;--blue:#1f4fd8;--yellow:#ffc933;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1729;--card:#19233d;--ink:#eef2ff;--blue:#7ea2ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:24px 18px}
+.logo{font-size:22px;font-weight:800;color:var(--blue)}
+h1{font-size:34px;line-height:1.25;margin:28px 0 8px}
+.box{background:var(--card);border:3px dashed var(--blue);border-radius:18px;padding:22px;margin-top:22px}
+label{display:block;font-weight:700;margin-bottom:6px}
+input,select{width:100%;font:inherit;color:inherit;background:var(--card);margin-bottom:18px}
+select{padding:10px;border-radius:8px}
+button,.dl{display:block;width:100%;padding:15px;border:0;border-radius:12px;background:var(--yellow);color:#14213d;font:700 19px system-ui,sans-serif;text-align:center;text-decoration:none}
+button:disabled{opacity:.5}
+[hidden]{display:none!important}
+#msg{font-weight:700;min-height:1.6em}
+small{display:block;margin-top:24px}
+a:not(.dl){color:var(--blue)}
+</style>
+</head>
+<body>
+<main>
+<div class="logo">PDF Dost</div>
+<h1>Reduce PDF size</h1>
+<p>It's free. Your file is never uploaded, it stays on your phone.</p>
+<div class="box">
+<label for="file">Choose your PDF</label>
+<input type="file" id="file" accept="application/pdf">
+<label for="level">How small do you want it?</label>
+<select id="level">
+<option value="1.5,0.75">Good quality</option>
+<option value="1.1,0.6" selected>Small size</option>
+<option value="0.8,0.45">Smallest size</option>
+</select>
+<button id="go">Compress PDF</button>
+<p id="msg" role="status"></p>
+<a id="dl" class="dl" hidden>Download compressed PDF</a>
+</div>
+<small>Note: pages in the compressed PDF become images, so text can't be copied.</small>
+<nav style="margin-top:24px;display:flex;gap:18px;flex-wrap:wrap"><a href="/">Home</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy Policy</a></nav>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const size = b => b < 1048576 ? Math.round(b/1024) + " KB" : (b/1048576).toFixed(2) + " MB";
+
+$("file").onchange = $("level").onchange = () => { $("msg").textContent = ""; $("dl").hidden = true; };
+
+$("go").onclick = async () => {
+  const file = $("file").files[0];
+  if (!file) { $("msg").textContent = "Please choose a PDF first."; return; }
+  $("go").disabled = true;
+  $("dl").hidden = true;
+  try {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer(), isEvalSupported: false}).promise;
+    const [scale, quality] = $("level").value.split(",").map(Number);
+    let out;
+    for (let n = 1; n <= pdf.numPages; n++) {
+      $("msg").textContent = "Working on page " + n + " of " + pdf.numPages + "…";
+      const page = await pdf.getPage(n);
+      const real = page.getViewport({scale: 1});
+      const view = page.getViewport({scale});
+      const canvas = document.createElement("canvas");
+      canvas.width = view.width;
+      canvas.height = view.height;
+      await page.render({canvasContext: canvas.getContext("2d"), viewport: view}).promise;
+      const format = [real.width, real.height];
+      const way = real.width > real.height ? "l" : "p";
+      if (!out) out = new jspdf.jsPDF({unit: "pt", format, orientation: way});
+      else out.addPage(format, way);
+      out.addImage(canvas.toDataURL("image/jpeg", quality), "JPEG", 0, 0, real.width, real.height);
+    }
+    const blob = out.output("blob");
+    if (blob.size >= file.size) {
+      $("msg").textContent = "This PDF is already quite small. Try 'Smallest size'.";
+    } else {
+      $("msg").textContent = "Reduced from " + size(file.size) + " to " + size(blob.size) + ".";
+      $("dl").href = URL.createObjectURL(blob);
+      $("dl").download = "compressed-" + file.name;
+      $("dl").hidden = false;
+    }
+  } catch (e) {
+    $("msg").textContent = "Couldn't open this PDF. Check your internet and make sure the PDF has no password.";
+  }
+  $("go").disabled = false;
+};
+</script>
+</body>
+</html>
