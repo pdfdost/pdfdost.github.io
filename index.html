@@ -344,6 +344,7 @@ function show() {
   window.scrollTo(0, 0);
 }
 $("home").innerHTML = T.map(t => `<a href="#${t.id}"><i style="background:${t.color}33">${t.icon}</i><b>${t.name}</b>${t.desc}</a>`).join("");
+$("home").insertAdjacentHTML("beforeend", `<a href="tools.html"><i style="background:#ffc93333">🧰</i><b>Resume and More</b>Resume maker, age, EMI, GST calculators and more.</a>`);
 $("home").insertAdjacentHTML("beforeend", `<a href="passport-photo.html"><i style="background:#1f4fd833">🪪</i><b>Passport Photo</b>Make a 35×45 mm photo and an 8-photo print sheet.</a>`);
 $("tool").onchange = $("tool").oninput = () => { $("out").textContent = $("msg").textContent = ""; };
 $("go").onclick = async () => {

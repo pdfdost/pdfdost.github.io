@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume Maker, EMI, GST, Age Calculator and More | PDF Dost</title>
+<meta name="description" content="Free resume maker, age, EMI, GST and SIP calculators, word counter, password maker and WhatsApp link maker.">
+<style>
+body{margin:0;background:#f3f6ff;color:#14213d;font:16px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:16px}
+details{background:#fff;border-radius:14px;padding:12px 14px;margin:10px 0;box-shadow:0 2px 8px #0001}
+summary{font-weight:700}
+input,textarea,button{width:100%;box-sizing:border-box;font:inherit;padding:10px;margin:6px 0;border-radius:10px;border:1px solid #8886}
+button{background:#1f4fd8;color:#fff;border:0;font-weight:700}
+.out{white-space:pre-wrap;word-break:break-word;font-weight:700}
+#cvout{display:none}
+#cvout h3{margin:14px 0 2px;border-bottom:1px solid #000}
+#cvout p{white-space:pre-wrap;margin:4px 0}
+@media print{main{display:none}body{background:#fff;color:#000}#cvout{display:block;padding:24px}}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html">← PDF Dost home</a>
+<h1>More Free Tools</h1>
+<div id="list"></div>
+</main>
+<div id="cvout"></div>
+<script>
+const $=id=>document.getElementById(id), v=id=>$(id).value.trim(), n=id=>Number(v(id));
+const money=x=>"₹"+Math.round(x).toLocaleString("en-IN");
+const tools=[];
+function tool(title,fields,label,run){
+  const k=tools.push(run)-1;
+  $("list").insertAdjacentHTML("beforeend",`<details><summary>${title}</summary>${fields.map(([id,text,type])=>type==="area"?`<textarea id="${id}" rows="3" placeholder="${text}" aria-label="${text}"></textarea>`:`<label>${text}<input id="${id}" type="${type||"text"}"></label>`).join("")}<button onclick="go(${k})">${label}</button><div class="out" id="o${k}"></div></details>`);
+}
+function go(k){const r=tools[k]();if(r!==undefined)$("o"+k).textContent=r;}
+
+tool("📄 Resume Maker",[["nm","Name"],["ph","Phone","tel"],["ad","Address"],["ob","Career objective","area"],["ed","Education","area"],["ex","Work experience","area"],["sk","Skills","area"],["lg","Languages"]],"Save resume as PDF",()=>{
+  if(!v("nm"))return "Please enter your name.";
+  const o=$("cvout");o.textContent="";
+  const add=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;o.appendChild(e);};
+  add("h1",v("nm"));add("p",[v("ph"),v("ad")].filter(Boolean).join(" | "));
+  [["Objective","ob"],["Education","ed"],["Experience","ex"],["Skills","sk"],["Languages","lg"]].forEach(([h,id])=>{if(v(id)){add("h3",h);add("p",v(id));}});
+  window.print();return "In the print screen, choose Save as PDF.";
+});
+tool("🎂 Age Calculator",[["dob","Date of birth","date"]],"Find age",()=>{
+  const b=new Date(v("dob")),t=new Date();if(!(b<t))return "Enter a correct date.";
+  let y=t.getFullYear()-b.getFullYear(),m=t.getMonth()-b.getMonth();
+  if(t.getDate()<b.getDate())m--;if(m<0){y--;m+=12;}
+  return `${y} years, ${m} months`;
+});
+tool("🏦 EMI Calculator",[["p","Loan amount","number"],["r","Yearly interest %","number"],["m","Months","number"]],"Find EMI",()=>{
+  const P=n("p"),r=n("r")/1200,m=n("m");if(!(P>0&&m>0&&r>=0))return "Fill all boxes.";
+  const e=r?P*r/(1-(1+r)**-m):P/m;return `Monthly EMI: ${money(e)}\nTotal payment: ${money(e*m)}`;
+});
+tool("🧾 GST Calculator",[["ga","Amount without GST","number"],["gr","GST %","number"]],"Add GST",()=>{
+  const a=n("ga"),g=a*n("gr")/100;return `GST: ₹${g.toFixed(2)}\nTotal: ₹${(a+g).toFixed(2)}`;
+});
+tool("📈 SIP Calculator",[["sa","Monthly investment","number"],["sr","Expected yearly return %","number"],["sy","Years","number"]],"Calculate",()=>{
+  const a=n("sa"),r=n("sr")/1200,m=n("sy")*12;if(!(a>0&&m>0&&r>=0))return "Fill all boxes.";
+  const f=r?a*((1+r)**m-1)/r*(1+r):a*m;return `Invested: ${money(a*m)}\nEstimated value: ${money(f)} (not guaranteed)`;
+});
+tool("📅 Days Between Dates",[["d1","From","date"],["d2","To","date"]],"Count days",()=>v("d1")&&v("d2")?`${Math.abs(new Date(v("d2"))-new Date(v("d1")))/864e5} days`:"Choose both dates.");
+tool("🔤 Word Counter",[["wt","Paste your text","area"]],"Count",()=>`Words: ${v("wt")?v("wt").split(/\s+/).length:0}\nCharacters: ${v("wt").length}`);
+tool("🔐 Password Maker",[["pl","Length (8 to 32)","number"]],"Make password",()=>{
+  const c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789@#$%&*",len=Math.min(32,Math.max(8,n("pl")||12));
+  return [...crypto.getRandomValues(new Uint32Array(len))].map(x=>c[x%c.length]).join("");
+});
+tool("💬 WhatsApp Link Maker",[["wn","10-digit mobile number","tel"],["wm","Message","area"]],"Make link",()=>{
+  const d=v("wn").replace(/\D/g,"");return d.length===10?`https://wa.me/91${d}?text=${encodeURIComponent(v("wm"))}`:"Enter a 10-digit number.";
+});
+</script>
+</body>
+</html>
