@@ -44,7 +44,7 @@ nav{margin-top:24px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 <div id="out"></div>
 <a href="#">← All tools</a>
 </div>
-<nav><a href="#">Home</a><a href="passport-photo.html">Passport Photo</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy Policy</a></nav>
+<nav><a href="#">Home</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy Policy</a></nav>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -304,6 +304,7 @@ function show() {
   window.scrollTo(0, 0);
 }
 $("home").innerHTML = T.map(t => `<a href="#${t.id}"><i style="background:${t.color}33">${t.icon}</i><b>${t.name}</b>${t.desc}</a>`).join("");
+$("home").insertAdjacentHTML("beforeend", `<a href="passport-photo.html"><i style="background:#1f4fd833">🪪</i><b>Passport Photo</b>Make a 35×45 mm photo and an 8-photo print sheet.</a>`);
 $("tool").onchange = $("tool").oninput = () => { $("out").textContent = $("msg").textContent = ""; };
 $("go").onclick = async () => {
   const files = [...$("file").files], tool = current;
