@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Photo Background Remover | PDF Dost</title>
+<meta name="description" content="Remove the background from a photo of a person, free, on your phone.">
+<style>
+body{margin:0;background:#f3f6ff;color:#14213d;font:16px/1.5 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}
+canvas{display:block;max-width:100%;margin:12px auto}
+input,select,button{width:100%;box-sizing:border-box;font:inherit;padding:12px;margin:6px 0}
+button{background:#1f4fd8;color:#fff;border:0;border-radius:12px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html">← PDF Dost home</a>
+<h1>Background Remover</h1>
+<p>Works best on photos of people. Your photo stays on your phone.</p>
+<input type="file" id="file" accept="image/*">
+<label>New background
+<select id="bg"><option value="">Transparent</option><option value="#ffffff">White</option><option value="#2d6cff">Blue</option></select></label>
+<p id="msg" role="status"></p>
+<canvas id="cv" width="1" height="1"></canvas>
+<button id="dl" hidden>Download</button>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/selfie_segmentation.js"></script>
+<script>
+const $=id=>document.getElementById(id), cv=$("cv"), ctx=cv.getContext("2d");
+const cut=document.createElement("canvas"), c=cut.getContext("2d");
+let seg;
+function paint(){
+  cv.width=cut.width;cv.height=cut.height;
+  if($("bg").value){ctx.fillStyle=$("bg").value;ctx.fillRect(0,0,cv.width,cv.height);}
+  ctx.drawImage(cut,0,0);
+}
+$("bg").onchange=()=>{if(!$("dl").hidden)paint();};
+$("file").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  $("msg").textContent="Please wait...";$("dl").hidden=true;
+  try{
+    const img=new Image();img.src=URL.createObjectURL(f);await img.decode();
+    const k=Math.min(1,1600/Math.max(img.width,img.height));
+    const small=document.createElement("canvas");small.width=img.width*k;small.height=img.height*k;
+    small.getContext("2d").drawImage(img,0,0,small.width,small.height);
+    if(!seg){
+      seg=new SelfieSegmentation({locateFile:x=>"https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/"+x});
+      seg.setOptions({modelSelection:0});
+      seg.onResults(r=>{
+        cut.width=r.image.width;cut.height=r.image.height;
+        c.drawImage(r.segmentationMask,0,0,cut.width,cut.height);
+        c.globalCompositeOperation="source-in";
+        c.drawImage(r.image,0,0);
+        c.globalCompositeOperation="source-over";
+        paint();$("dl").hidden=false;$("msg").textContent="Done.";
+      });
+    }
+    await seg.send({image:small});
+  }catch(err){$("msg").textContent="Could not process this photo. Check your internet and try again.";}
+};
+$("dl").onclick=()=>{const a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download="no-background.png";a.click();};
+</script>
+</body>
+</html>

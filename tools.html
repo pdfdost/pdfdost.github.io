@@ -70,6 +70,8 @@ tool("🔐 Password Maker",[["pl","Length (8 to 32)","number"]],"Make password",
 tool("💬 WhatsApp Link Maker",[["wn","10-digit mobile number","tel"],["wm","Message","area"]],"Make link",()=>{
   const d=v("wn").replace(/\D/g,"");return d.length===10?`https://wa.me/91${d}?text=${encodeURIComponent(v("wm"))}`:"Enter a 10-digit number.";
 });
+const only=location.hash.match(/^#t(\d+)$/);
+if(only)[...$("list").children].forEach((d,i)=>{d.hidden=i!=only[1];d.open=i==only[1];});
 </script>
 </body>
 </html>
