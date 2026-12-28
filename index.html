@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PDF Dost | Free PDF Tools: Compress, Merge, Split, Convert</title>
+<title>PDF Dost | Free PDF, Photo and MP3 Tools</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%232d6cff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23162a7a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2223%22%20fill%3D%22url%28%23g%29%22/%3E%3Crect%20x%3D%2233%22%20y%3D%2214%22%20width%3D%2247%22%20height%3D%2261%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.28%22/%3E%3Cpath%20d%3D%22M28%2024h25l16%2017v38q0%207-7%207H28q-7%200-7-7V31q0-7%207-7z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M53%2024l16%2017H57q-4%200-4-4z%22%20fill%3D%22%23ffc933%22/%3E%3Ctext%20x%3D%2245%22%20y%3D%2266%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23162a7a%22%3EPD%3C/text%3E%3Crect%20x%3D%2230%22%20y%3D%2273%22%20width%3D%2230%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%23ffc933%22/%3E%3C/svg%3E">
 <meta name="description" content="Free PDF tools: compress, merge, split, sign, rotate and convert. Your files stay on your phone.">
 <style>
@@ -60,6 +60,7 @@ nav{margin-top:24px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const text = (id, label, hint) => `<label for="${id}">${label}</label><input type="text" id="${id}" placeholder="${hint}">`;
@@ -237,15 +238,73 @@ const T = [
    }},
   {id: "crop", icon: "📐", color: "#ab47bc", name: "Crop PDF", desc: "Trim the white edges of every page.",
    extra: select("cut", "How much to trim?", [[0.05, "A little"], [0.1, "Medium"], [0.15, "A lot"]]),
-   run: ([f]) => each(f, p => { const b = p.getCropBox(), k = +$("cut").value; p.setCropBox(b.x + b.width * k, b.y + b.height * k, b.width * (1 - 2 * k), b.height * (1 - 2 * k)); }, "cropped.pdf")}
+   run: ([f]) => each(f, p => { const b = p.getCropBox(), k = +$("cut").value; p.setCropBox(b.x + b.width * k, b.y + b.height * k, b.width * (1 - 2 * k), b.height * (1 - 2 * k)); }, "cropped.pdf")},
+  {id: "video-mp3", icon: "🎬", color: "#ec407a", name: "Video to MP3", desc: "Get the sound from your MP4 video as an MP3.", accept: "video/*", run: ([f]) => mp3(f)},
+  {id: "audio-mp3", icon: "🎵", color: "#ec407a", name: "Audio to MP3", desc: "Change M4A, WAV or OGG audio into MP3.", accept: "audio/*", run: ([f]) => mp3(f)},
+  {id: "img-small", icon: "🗜️", color: "#26a69a", name: "Compress Photo", desc: "Get a photo under a size like 50 KB for forms.", accept: "image/*",
+   extra: text("kb", "Maximum size in KB", "50"),
+   async run([f]) {
+     const max = +$("kb").value * 1024;
+     if (!(max > 0)) fail("Type a size in KB, like 50.");
+     let c = await photo(f), blob;
+     for (let n = 0; n < 25; n++) {
+       blob = await jpg(c, Math.max(0.4, 0.85 - n * 0.1));
+       if (blob.size <= max) break;
+       if (n > 3) c = shrink(c, c.width * 0.85, c.height * 0.85);
+     }
+     if (blob.size > max) fail("Could not make it that small. Try a bigger size.");
+     link(blob, "photo.jpg", "Download (" + Math.ceil(blob.size / 1024) + " KB)", "image/jpeg");
+   }},
+  {id: "img-size", icon: "📏", color: "#26a69a", name: "Resize Photo", desc: "Set the width and height in pixels.", accept: "image/*",
+   extra: text("w", "Width (pixels)", "200") + text("h", "Height (pixels)", "230"),
+   async run([f]) {
+     const w = +$("w").value, h = +$("h").value;
+     if (!(w >= 1 && h >= 1 && w <= 5000 && h <= 5000)) fail("Type width and height from 1 to 5000.");
+     link(await jpg(shrink(await photo(f), w, h), 0.92), "resized.jpg", "Download photo", "image/jpeg");
+   }},
+  {id: "img-type", icon: "🔁", color: "#26a69a", name: "JPG ↔ PNG", desc: "Change a photo to JPG or PNG.", accept: "image/*",
+   extra: select("type", "Change to", [["png", "PNG"], ["jpg", "JPG"]]),
+   async run([f]) {
+     const c = await photo(f);
+     if ($("type").value === "jpg") link(await jpg(c, 0.92), "photo.jpg", "Download JPG", "image/jpeg");
+     else link(await new Promise(r => c.toBlob(r, "image/png")), "photo.png", "Download PNG", "image/png");
+   }}
 ];
+
+function shrink(src, w, h) {
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w));
+  c.height = Math.max(1, Math.round(h));
+  c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+async function mp3(file) {
+  if (file.size > 150 * 1048576) fail("This file is too big. Use one under 150 MB.");
+  let audio;
+  try {
+    audio = await new AudioContext({sampleRate: 44100}).decodeAudioData(await file.arrayBuffer());
+  } catch (e) { fail("Could not read the sound in this file."); }
+  const channels = Math.min(2, audio.numberOfChannels);
+  const data = [...Array(channels).keys()].map(i => audio.getChannelData(i));
+  const enc = new lamejs.Mp3Encoder(channels, audio.sampleRate, 128), parts = [];
+  for (let at = 0; at < audio.length; at += 1152) {
+    const block = data.map(d => Int16Array.from(d.subarray(at, at + 1152), v => Math.max(-1, Math.min(1, v)) * 32767));
+    parts.push(new Uint8Array(enc.encodeBuffer(...block)));
+    if (at % (1152 * 200) === 0) {
+      $("msg").textContent = "Making MP3… " + Math.round(at / audio.length * 100) + "%";
+      await new Promise(r => setTimeout(r));
+    }
+  }
+  parts.push(new Uint8Array(enc.flush()));
+  link(new Blob(parts), "audio.mp3", "Download MP3", "audio/mpeg");
+}
 
 let current;
 function show() {
   current = T.find(t => "#" + t.id === location.hash);
   $("home").hidden = !!current;
   $("tool").hidden = !current;
-  $("title").textContent = current ? current.name : "Free PDF Tools";
+  $("title").textContent = current ? current.name : "Free Online Tools";
   $("desc").textContent = current ? current.desc : "Your files are never uploaded. They stay on your phone.";
   $("out").textContent = $("msg").textContent = "";
   if (!current) return;
