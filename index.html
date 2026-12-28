@@ -27,6 +27,20 @@ button,.dl{display:block;width:100%;padding:14px;margin-bottom:10px;border:0;bor
 button:disabled{opacity:.5}
 [hidden]{display:none!important}
 nav{margin-top:24px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+main{max-width:720px}
+#title{background:linear-gradient(135deg,#2d6cff,#162a7a);color:#fff;border-radius:22px 22px 0 0;margin:16px 0 0;padding:26px 16px 4px}
+#desc{background:#162a7a;background:linear-gradient(135deg,#2452cc,#162a7a);color:#fff;border-radius:0 0 22px 22px;padding:6px 16px 22px}
+#q{margin:0 0 14px;padding:14px 16px;border-radius:14px;border:2px solid var(--blue)}
+main:has(#home[hidden]) #q{display:none}
+#home a{border-radius:18px;box-shadow:0 3px 10px #0001}
+#home a:active{transform:scale(.97);border-color:var(--blue)}
+#home a:focus-visible{outline:3px solid #ffc933}
+@media(min-width:600px){#home{grid-template-columns:1fr 1fr 1fr}}
+main:has(#home[hidden]) #more{display:none}
+#share{display:block;margin:18px 0;padding:14px;border-radius:14px;background:#137a3f;color:#fff;text-align:center;font-weight:700;text-decoration:none}
+#more h2{font-size:20px}
+#more details{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+#more summary{font-weight:700}
 </style>
 </head>
 <body>
@@ -34,6 +48,7 @@ nav{margin-top:24px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 <a class="logo" href="#" style="display:flex;align-items:center;gap:10px"><svg width="42" height="42" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2d6cff"/><stop offset="1" stop-color="#162a7a"/></linearGradient></defs><rect width="100" height="100" rx="23" fill="url(#g)"/><rect x="33" y="14" width="47" height="61" rx="7" fill="#fff" opacity=".28"/><path d="M28 24h25l16 17v38q0 7-7 7H28q-7 0-7-7V31q0-7 7-7z" fill="#fff"/><path d="M53 24l16 17H57q-4 0-4-4z" fill="#ffc933"/><text x="45" y="66" font-family="system-ui,sans-serif" font-size="24" font-weight="800" text-anchor="middle" fill="#162a7a">PD</text><rect x="30" y="73" width="30" height="4" rx="2" fill="#ffc933"/></svg>PDF Dost</a>
 <h1 id="title"></h1>
 <p class="sub" id="desc"></p>
+<input id="q" type="search" placeholder="Search tools" aria-label="Search tools">
 <div id="home"></div>
 <div id="tool" class="box" hidden>
 <label for="file">Choose file</label>
@@ -43,6 +58,31 @@ nav{margin-top:24px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 <p id="msg" role="status"></p>
 <div id="out"></div>
 <a href="#">← All tools</a>
+</div>
+<div style="margin:18px 0">
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/5c0b98aa88b51d27b9f6e6ba4dcf0a96"></script>
+<div id="container-5c0b98aa88b51d27b9f6e6ba4dcf0a96"></div>
+</div>
+<section id="more">
+<a id="share" href="https://wa.me/?text=Free%20PDF%20and%20photo%20tools%3A%20https%3A%2F%2Fpdfdost.github.io%2F">Share on WhatsApp</a>
+<h2>How to use</h2>
+<ol><li>Choose a tool.</li><li>Select your file or photo.</li><li>Tap the button and download.</li></ol>
+<h2>Questions and answers</h2>
+<details><summary>Is it free?</summary><p>Yes, all tools are free.</p></details>
+<details><summary>Is my file uploaded anywhere?</summary><p>No, your file stays on your phone.</p></details>
+<details><summary>Do I need to download an app?</summary><p>No, it works in your browser.</p></details>
+</section>
+<div style="width:320px;max-width:100%;min-height:50px;margin:24px auto 0">
+<script>
+  atOptions = {
+    'key' : 'cc1f08ff0275f240bea59578e4bd667a',
+    'format' : 'iframe',
+    'height' : 50,
+    'width' : 320,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/cc1f08ff0275f240bea59578e4bd667a"></script>
 </div>
 <nav><a href="#">Home</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy Policy</a></nav>
 </main>
@@ -320,6 +360,7 @@ $("go").onclick = async () => {
   }
   $("go").disabled = false;
 };
+$("q").oninput = () => { const v = $("q").value.trim().toLowerCase(); [...$("home").children].forEach(a => a.hidden = !a.textContent.toLowerCase().includes(v)); };
 window.onhashchange = show;
 show();
 </script>
