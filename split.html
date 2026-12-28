@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Split PDF for Free | PDF Dost</title>
-<meta name="description" content="Take out the pages you need from a PDF, free.">
+<meta name="description" content="Take out the pages you need.">
 <style>
 :root{--bg:#f3f6ff;--card:#fff;--ink:#14213d;--blue:#1f4fd8;--yellow:#ffc933;color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1729;--card:#19233d;--ink:#eef2ff;--blue:#7ea2ff}}
@@ -23,21 +23,30 @@ button:disabled{opacity:.5}
 #msg{font-weight:700;min-height:1.6em}
 small{display:block;margin-top:24px}
 a:not(.dl){color:var(--blue)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.grid a{display:block;background:var(--card);border:1px solid #8884;border-radius:14px;padding:14px;text-decoration:none;color:var(--ink)!important;font-size:14px;line-height:1.4}
+.grid b{display:block;font-size:17px;margin:6px 0}
+.grid span{font-size:28px}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.tools a{background:var(--card);border:1px solid #8884;border-radius:12px;padding:8px 2px;text-align:center;font-size:12px;line-height:1.3;text-decoration:none;color:var(--ink)!important}
+.tools i{display:block;font-style:normal;font-size:22px}
+.tools .on{background:var(--yellow);color:#14213d!important}
 </style>
 </head>
 <body>
 <main>
 <div class="logo">PDF Dost</div>
+<div class="tools"><a href="compress.html"><i>🗜️</i>Compress</a><a href="merge.html"><i>🔗</i>Merge</a><a href="split.html" class=on><i>✂️</i>Split</a><a href="jpg-to-pdf.html"><i>🖼️</i>JPG to PDF</a><a href="pdf-to-jpg.html"><i>📷</i>PDF to JPG</a><a href="rotate.html"><i>🔄</i>Rotate</a><a href="page-numbers.html"><i>🔢</i>Page No.</a><a href="watermark.html"><i>💧</i>Watermark</a></div>
 <h1>Split PDF</h1>
-<p>Your files are never uploaded, they stay on your phone.</p>
+<p>Take out the pages you need. Your files stay on your phone.</p>
 <div class="box">
 <label for="file">Choose your PDF</label>
 <input type="file" id="file" accept="application/pdf">
-<label for="pages">Pages you want (example: 1,3,5-7)</label>
+<label for="pages">Pages (example: 1,3,5-7)</label>
 <input type="text" id="pages">
-<button id="go">Get these pages</button>
+<button id="go">Split PDF</button>
 <p id="msg" role="status"></p>
-<a id="dl" class="dl" hidden>Download PDF</a>
+<div id="out"></div>
 </div>
 <div style="width:320px;max-width:100%;min-height:50px;margin:24px auto 0">
 <script>
@@ -51,36 +60,39 @@ a:not(.dl){color:var(--blue)}
 </script>
 <script data-cfasync="false" src="https://bauval.org/22/cc1f08ff0275f240bea59578e4bd667a"></script>
 </div>
-<nav style="margin-top:24px;display:flex;gap:18px;flex-wrap:wrap"><a href="/">Home</a><a href="merge.html">Merge PDF</a><a href="split.html">Split PDF</a><a href="jpg-to-pdf.html">JPG to PDF</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy Policy</a></nav>
+<nav style="margin-top:24px;display:flex;gap:18px;flex-wrap:wrap"><a href="/">Home</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy Policy</a></nav>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const done = async (doc, name) => {
-  $("dl").href = URL.createObjectURL(new Blob([await doc.save()], {type: "application/pdf"}));
-  $("dl").download = name;
-  $("dl").hidden = false;
-  $("msg").textContent = "Done.";
+const link = (url, name, text) => {
+  const a = document.createElement("a");
+  a.className = "dl"; a.href = url; a.download = name; a.textContent = text;
+  a.style.marginBottom = "10px";
+  $("out").appendChild(a);
 };
-$("file").onchange = () => { $("dl").hidden = true; $("msg").textContent = ""; };
-$("pages").oninput = $("file").onchange;
+$("file").onchange = () => { $("out").textContent = ""; $("msg").textContent = ""; };
 $("go").onclick = async () => {
   const f = $("file").files[0];
-  if (!f) { $("msg").textContent = "Please choose a PDF first."; return; }
-  $("dl").hidden = true;
+  if (!f) { $("msg").textContent = "Please choose a file first."; return; }
+  $("go").disabled = true;
+  $("out").textContent = "";
+  $("msg").textContent = "Working…";
   try {
-    const src = await PDFLib.PDFDocument.load(await f.arrayBuffer());
-    const total = src.getPageCount(), want = [];
+    const doc = await PDFLib.PDFDocument.load(await f.arrayBuffer());
+    const total = doc.getPageCount(), want = [];
     for (const part of $("pages").value.split(",")) {
       const m = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
       const a = m ? +m[1] : 0, b = m ? +(m[2] || m[1]) : 0;
-      if (a < 1 || b < a || b > total) { $("msg").textContent = "Enter page numbers between 1 and " + total + ", like 1,3,5-7."; return; }
+      if (a < 1 || b < a || b > total) { $("msg").textContent = "Use page numbers 1 to " + total + ", like 1,3,5-7."; $("go").disabled = false; return; }
       for (let n = a; n <= b; n++) want.push(n - 1);
     }
     const out = await PDFLib.PDFDocument.create();
-    (await out.copyPages(src, want)).forEach(p => out.addPage(p));
-    await done(out, "pages.pdf");
-  } catch (e) { $("msg").textContent = "Could not open this PDF. Check your internet and that it has no password."; }
+    (await out.copyPages(doc, want)).forEach(p => out.addPage(p));
+    link(URL.createObjectURL(new Blob([await out.save()], {type: "application/pdf"})), "pages.pdf", "Download PDF");
+    $("msg").textContent = "Done.";
+  } catch (e) { $("msg").textContent = "Could not do this. Check your internet, use a PDF without a password, and type only English letters."; }
+  $("go").disabled = false;
 };
 </script>
 </body>
