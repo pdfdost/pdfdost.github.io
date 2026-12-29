@@ -53,6 +53,12 @@ $("file").onchange=async e=>{
         c.globalCompositeOperation="source-in";
         c.drawImage(r.image,0,0);
         c.globalCompositeOperation="source-over";
+        const d=c.getImageData(0,0,cut.width,cut.height), px=d.data;
+        for(let i=3;i<px.length;i+=4){
+          const t=Math.min(1,Math.max(0,(px[i]/255-0.55)/0.35));
+          px[i]=255*t*t*(3-2*t);
+        }
+        c.putImageData(d,0,0);
         paint();$("dl").hidden=false;$("msg").textContent="Done.";
       });
     }
